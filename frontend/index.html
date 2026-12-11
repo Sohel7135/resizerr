@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" ng-csp>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Merge, edit, convert, and secure documents in one workspace."
+    />
+    <title>resizerr — Your PDF workspace</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="stylesheet"
+      href="/vendor/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/vendor/angular/angular-csp.css" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script defer src="/vendor/angular/angular.min.js"></script>
+    <script defer src="/vendor/angular-route/angular-route.min.js"></script>
+    <script
+      defer
+      src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"
+    ></script>
+    <script type="module" src="/src/main.mjs"></script>
+  </head>
+  <body ng-controller="Shell as shell" ng-cloak>
+    <a class="skip-link" href="#main" ng-click="shell.focusMain($event)"
+      >{{t('Skip to content')}}</a
+    >
+    <header class="topbar navbar">
+      <div class="brand-area">
+        <button
+          class="icon-btn mobile-menu"
+          type="button"
+          ng-click="shell.menu=!shell.menu"
+          aria-label="Toggle menu"
+          ng-attr-aria-expanded="{{shell.menu}}"
+        >
+          <i class="bi bi-list"></i>
+        </button>
+        <a class="brand" href="#!/"
+          ><span class="brand-mark"
+            ><i class="bi bi-file-earmark-text"></i></span
+          >resizerr<span class="brand-dot">.</span></a
+        >
+      </div>
+      <div class="top-controls">
+        <form class="searchbox" ng-submit="shell.search()" role="search">
+          <i class="bi bi-search"></i
+          ><input
+            id="site-search"
+            ng-model="shell.query"
+            ng-attr-placeholder="{{t('Search tools...')}}"
+            ng-attr-aria-label="{{t('Search tools...')}}"
+          /><kbd>Ctrl K</kbd>
+        </form>
+        <div class="dropdown">
+          <button
+            class="icon-btn dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-label="Language"
+          >
+            <i class="bi bi-globe2"></i
+            ><span class="lang-code">{{shell.locale | uppercase}}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              <button class="dropdown-item" ng-click="shell.language('en')">
+                English
+              </button>
+            </li>
+            <li>
+              <button class="dropdown-item" ng-click="shell.language('es')">
+                Español
+              </button>
+            </li>
+          </ul>
+        </div>
+        <button
+          class="icon-btn theme-btn"
+          type="button"
+          ng-click="shell.toggleTheme()"
+          ng-attr-aria-label="{{t(shell.dark?'Light mode':'Dark mode')}}"
+        >
+          <i class="bi" ng-class="shell.dark?'bi-sun':'bi-moon-stars'"></i>
+        </button>
+      </div>
+    </header>
+    <div class="layout">
+      <button
+        class="nav-backdrop"
+        type="button"
+        ng-if="shell.menu"
+        ng-click="shell.menu=false"
+        aria-label="Close menu"
+      ></button>
+      <aside class="sidebar" ng-class="{shown:shell.menu}">
+        <nav aria-label="Workspace">
+          <p class="nav-label">{{t('WORKSPACE')}}</p>
+          <a class="nav-item" href="#!/" ng-class="{current:shell.path === '/'}"
+            ><i class="bi bi-grid-1x2"></i>{{t('Overview')}}</a
+          >
+          <a
+            class="nav-item"
+            href="#!/dashboard"
+            ng-class="{current:shell.path === '/dashboard'}"
+            ><i class="bi bi-folder2"></i>{{t('My files')}}</a
+          >
+          <a
+            class="nav-item"
+            href="#!/history"
+            ng-class="{current:shell.path === '/history'}"
+            ><i class="bi bi-clock-history"></i>{{t('Download history')}}</a
+          >
+          <p class="nav-label second">{{t('PDF TOOLS')}}</p>
+          <a
+            class="nav-item"
+            ng-repeat="category in shell.categories"
+            ng-href="#!/tools/{{category.id}}"
+            ng-class="{current:shell.activeCategory === category.id}"
+            ><i class="bi" ng-class="category.icon"></i>{{t(category.name)}}</a
+          >
+        </nav>
+        <div class="sidebar-bottom">
+          <a
+            class="nav-item"
+            href="#!/help"
+            ng-class="{current:shell.path === '/help'}"
+            ><i class="bi bi-question-circle"></i>{{t('Help & support')}}</a
+          >
+          <div class="privacy">
+            <i class="bi bi-shield-check"></i
+            ><span>{{t('Temporary processing')}}</span>
+          </div>
+        </div>
+      </aside>
+      <main id="main" class="main" ng-view tabindex="-1"></main>
+    </div>
+    <div
+      class="modal fade"
+      id="uploadModal"
+      tabindex="-1"
+      aria-labelledby="uploadTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="uploadTitle">
+              {{t('Add files to your workspace')}}
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div
+              class="upload-zone"
+              file-drop="shell.upload($files)"
+              ng-class="{dragging:dragging}"
+            >
+              <i class="bi bi-cloud-arrow-up upload-icon"></i>
+              <h3>{{t('Drop files here')}}</h3>
+              <p>{{t('PDF, DOCX, XLSX, PPTX, JPG, PNG, or HTML')}}</p>
+              <label class="btn btn-primary file-button"
+                >{{t('Browse files')}}<input
+                  file-select="shell.upload($files)"
+                  type="file"
+                  multiple
+                  accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png,.html,.htm"
+              /></label>
+            </div>
+            <p
+              class="text-danger mt-3 mb-0"
+              role="alert"
+              ng-if="shell.uploadError"
+            >
+              {{shell.uploadError}}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div
+        class="toast"
+        id="notice"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="d-flex">
+          <div class="toast-body">{{shell.notice}}</div>
+          <button
+            type="button"
+            class="btn-close me-2 m-auto"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

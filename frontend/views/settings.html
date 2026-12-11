@@ -1,0 +1,54 @@
+<div class="settings" ng-switch="tool.info.id">
+  <div ng-switch-when="merge" class="settings-hint">{{t('Drag files to change their order, or use the move buttons.')}}</div>
+  <label ng-switch-when="split">{{t('Page groups')}}<input class="form-control" ng-model="tool.settings.ranges" placeholder="1-3; 4,6; 7-9"><small>{{t('Use semicolons between PDF groups. Leave blank for one PDF per page.')}}</small></label>
+  <label ng-switch-when="extract|remove" ng-switch-when-separator="|">{{t('Pages')}}<input class="form-control" ng-model="tool.settings.pages" required placeholder="1,3-5"></label>
+  <div ng-switch-when="organize">
+    <p class="settings-hint">{{t('Drag pages or move them with the buttons. Select a page to preview it.')}}</p>
+    <div class="document-row file-row" ng-repeat="item in tool.settings.order track by item.page" draggable="true" sort-row="tool.move(tool.settings.order,$from,$index)">
+      <i class="bi bi-grip-vertical drag-handle"></i><button type="button" class="plain-file" ng-click="tool.previewPage=item.page">{{t('Page')}} {{item.page}} · {{item.rotation}}°</button>
+      <button type="button" class="icon-btn tiny" ng-click="item.rotation=(item.rotation+90)%360" ng-attr-aria-label="{{t('Rotate')}}"><i class="bi bi-arrow-clockwise"></i></button>
+      <button type="button" class="icon-btn tiny" ng-disabled="$first" ng-click="tool.move(tool.settings.order,$index,$index-1)" ng-attr-aria-label="{{t('Move up')}}"><i class="bi bi-chevron-up"></i></button>
+      <button type="button" class="icon-btn tiny" ng-disabled="$last" ng-click="tool.move(tool.settings.order,$index,$index+1)" ng-attr-aria-label="{{t('Move down')}}"><i class="bi bi-chevron-down"></i></button>
+    </div>
+  </div>
+  <label ng-switch-when="compress">{{t('Compression level')}}<select class="form-select" ng-model="tool.settings.level"><option value="low">{{t('Low')}}</option><option value="medium">{{t('Medium')}}</option><option value="high">{{t('High')}}</option></select></label>
+  <div ng-switch-when="edit" class="form-stack">
+    <label>{{t('Editing mode')}}<select class="form-select" ng-model="tool.settings.mode" ng-change="tool.modeChanged()"><option value="text">{{t('Add text')}}</option><option value="replace">{{t('Replace text in area')}}</option><option value="highlight">{{t('Highlight area')}}</option><option value="draw">{{t('Draw')}}</option></select></label>
+    <label ng-if="['text','replace'].includes(tool.settings.mode)">{{t('Text')}}<textarea class="form-control" required maxlength="500" ng-model="tool.settings.text"></textarea></label>
+    <label ng-if="['text','replace'].includes(tool.settings.mode)">{{t('Font size')}}<input type="number" class="form-control" min="6" max="96" required ng-model="tool.settings.fontSize"></label>
+  </div>
+  <div ng-switch-when="page-numbers" class="form-stack">
+    <label>{{t('Position')}}<select class="form-select" ng-model="tool.settings.position" ng-options="position as t(position) for position in tool.positions"></select></label>
+    <label>{{t('Style')}}<select class="form-select" ng-model="tool.settings.style"><option value="plain">1, 2, 3</option><option value="total">1 / 3</option></select></label>
+    <div class="form-grid"><label>{{t('Font size')}}<input class="form-control" type="number" min="6" max="60" required ng-model="tool.settings.fontSize"></label><label>{{t('Start at')}}<input class="form-control" type="number" min="0" max="99999" required ng-model="tool.settings.start"></label></div>
+  </div>
+  <div ng-switch-when="watermark" class="form-stack">
+    <label>{{t('Watermark type')}}<select class="form-select" ng-model="tool.settings.mode" ng-change="tool.modeChanged()"><option value="text">{{t('Text')}}</option><option value="image">{{t('Image')}}</option></select></label>
+    <label ng-if="tool.settings.mode==='text'">{{t('Watermark text')}}<input class="form-control" ng-model="tool.settings.text" maxlength="100" required></label>
+    <label>{{t('Opacity')}} · {{tool.settings.opacity}}%<input class="form-range" type="range" min="1" max="100" ng-model="tool.settings.opacity"></label>
+  </div>
+  <label ng-switch-when="crop">{{t('Pages')}}<input class="form-control" ng-model="tool.settings.pages" ng-attr-placeholder="{{t('All pages')}}"></label>
+  <div ng-switch-when="protect" class="form-stack">
+    <label>{{t('Open password')}}<input type="password" class="form-control" autocomplete="new-password" ng-model="tool.settings.password" required maxlength="127"></label>
+    <label>{{t('Permissions password (optional)')}}<input type="password" class="form-control" autocomplete="new-password" ng-model="tool.settings.ownerPassword" maxlength="127"></label>
+    <label class="form-check" ng-repeat="permission in [{name:'Allow printing',id:'print'},{name:'Allow editing',id:'modify'},{name:'Allow copying',id:'copy'}]"><input class="form-check-input" type="checkbox" ng-model="tool.settings[permission.id]"> {{t(permission.name)}}</label>
+  </div>
+  <label ng-switch-when="unlock">{{t('Document password')}}<input type="password" autocomplete="off" class="form-control" ng-model="tool.settings.password" maxlength="127"></label>
+  <div ng-switch-when="sign" class="form-stack">
+    <label>{{t('Signature type')}}<select class="form-select" ng-model="tool.settings.mode" ng-change="tool.modeChanged()"><option value="upload">{{t('Upload image')}}</option><option value="draw">{{t('Draw signature')}}</option><option value="digital">{{t('Digital certificate (.p12/.pfx)')}}</option></select></label>
+    <label ng-if="tool.settings.mode==='digital'">{{t('Certificate password')}}<input type="password" class="form-control" autocomplete="off" ng-model="tool.settings.password"></label>
+    <label ng-if="tool.settings.mode==='digital'">{{t('Signer name')}}<input class="form-control" ng-model="tool.settings.signer" maxlength="100"></label>
+    <p class="settings-hint mb-0" ng-if="tool.settings.mode==='digital'">{{t('Signed locally in your browser. Your certificate never leaves this device.')}}</p>
+  </div>
+  <div ng-switch-when="ocr" class="form-stack">
+    <label>{{t('Document language')}}<select class="form-select" ng-model="tool.settings.language"><option value="eng">English</option><option value="spa">Español</option></select></label>
+    <label>{{t('Output format')}}<select class="form-select" ng-model="tool.settings.format"><option value="pdf">{{t('Searchable PDF')}}</option><option value="text">{{t('Plain text')}}</option></select></label>
+  </div>
+  <p class="settings-hint" ng-switch-default>{{t('This tool uses automatic settings.')}}</p>
+</div>
+<label class="mt-3 d-block" ng-if="tool.assetNeeded()">{{t(tool.settings.mode==='digital'?'Certificate file':'Image file')}}<input type="file" file-select="tool.setAsset($files)" class="form-control" ng-attr-accept="{{tool.assetFormats()}}"><small ng-if="tool.asset">{{tool.asset.name}}</small></label>
+<div class="mt-3" ng-if="tool.canvasNeeded()"><canvas draw-pad class="draw-pad" width="600" height="180" aria-label="Drawing pad"></canvas><button class="btn btn-outline-secondary btn-sm" type="button" ng-click="tool.strokes=[]">{{t('Clear drawing')}}</button></div>
+<div class="mt-3 form-stack" ng-if="tool.hasBox()">
+  <label ng-if="tool.settings.page !== undefined">{{t('Page')}}<input type="number" class="form-control" min="1" ng-attr-max="{{tool.inputPageCount || 250}}" required ng-model="tool.settings.page" ng-change="tool.showInput=true;tool.previewPage=tool.settings.page || 1"></label>
+  <div class="form-grid"><label>{{t('Left (%)')}}<input type="number" class="form-control" min="0" max="99" step="0.5" ng-model="tool.settings.x" required></label><label>{{t('Top (%)')}}<input type="number" class="form-control" min="0" max="99" step="0.5" ng-model="tool.settings.y" required></label><label>{{t('Width (%)')}}<input type="number" class="form-control" min="1" max="100" step="0.5" ng-model="tool.settings.width" required></label><label>{{t('Height (%)')}}<input type="number" class="form-control" min="1" max="100" step="0.5" ng-model="tool.settings.height" required></label></div>
+</div>

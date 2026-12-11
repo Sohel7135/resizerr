@@ -1,0 +1,15 @@
+<div class="content-wrap inner-page">
+  <nav class="breadcrumb-line" aria-label="Breadcrumb"><a href="#!/"><i class="bi bi-house-door"></i> {{t('Overview')}}</a><i class="bi bi-chevron-right crumb-chevron"></i><strong>{{t(gallery.title)}}</strong></nav>
+  <div class="page-heading"><h1>{{t(gallery.title)}}</h1><p>{{t('Find the right tool for your documents.')}}</p></div>
+  <div class="category-pills gallery-pills">
+    <a class="pill" ng-class="{active:gallery.category==='all'}" href="#!/tools/all"><i class="bi bi-grid"></i>{{t('All tools')}}</a>
+    <a class="pill" ng-repeat="category in gallery.categories" ng-class="{active:gallery.category===category.id}" ng-href="#!/tools/{{category.id}}"><i class="bi" ng-class="category.icon"></i>{{t(category.name)}}</a>
+  </div>
+  <div class="tool-grid">
+    <a class="card tool-card" ng-repeat="tool in gallery.matches() track by tool.id" ng-href="#!/tool/{{tool.id}}">
+      <span class="tool-icon" ng-class="tool.tone"><i class="bi" ng-class="tool.icon"></i></span><i class="bi bi-chevron-right card-arrow"></i>
+      <h3>{{toolName(tool)}}</h3><p>{{toolDescription(tool)}}</p>
+    </a>
+  </div>
+  <div class="card empty-state" ng-if="!gallery.matches().length"><i class="bi bi-search"></i><h2>{{t('No tools match your search.')}}</h2><a href="#!/tools/all">{{t('View all tools')}}</a></div>
+</div>

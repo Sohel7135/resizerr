@@ -1,0 +1,65 @@
+<div class="content-wrap inner-page" ng-if="tool.info">
+  <nav class="breadcrumb-line" aria-label="Breadcrumb"><a href="#!/"><i class="bi bi-house-door"></i> {{t('Overview')}}</a><i class="bi bi-chevron-right crumb-chevron"></i><a href="#!/tools/all">{{t('All tools')}}</a><i class="bi bi-chevron-right crumb-chevron"></i><strong>{{toolName(tool.info)}}</strong></nav>
+  <div class="page-heading tool-heading"><span class="tool-icon" ng-class="tool.info.tone"><i class="bi" ng-class="tool.info.icon"></i></span><div><h1>{{toolName(tool.info)}}</h1><p>{{toolDescription(tool.info)}}</p></div></div>
+  <div class="tool-workspace">
+    <form class="card workspace-card" name="toolForm" ng-submit="tool.run(toolForm.$valid)" novalidate>
+      <fieldset ng-disabled="tool.busy">
+        <h2>{{t('Upload area')}}</h2>
+        <div class="upload-zone compact" file-drop="!tool.busy && tool.add($files)" ng-class="{dragging:dragging}">
+          <i class="bi bi-cloud-arrow-up upload-icon"></i><h3>{{t('Drop files here')}}</h3><p>{{tool.info.formats.join(', ') | uppercase}} · 40 MB</p>
+          <label class="btn btn-primary file-button">{{t('Browse files')}}<input type="file" file-select="tool.add($files)" ng-attr-accept="{{tool.accept}}" file-multiple="tool.info.multiple"></label>
+        </div>
+        <select class="form-select mt-3" ng-if="tool.available.length" ng-model="tool.fromLibrary" ng-change="tool.choose(tool.fromLibrary)" ng-options="file as file.name for file in tool.available" ng-attr-aria-label="{{t('Select from My files')}}"><option value="">{{t('Select from My files')}}</option></select>
+        <div class="document-row file-row" ng-repeat="file in tool.files track by $index" ng-attr-draggable="{{tool.info.multiple}}" sort-row="tool.move(tool.files,$from,$index)">
+          <i ng-if="tool.info.multiple" class="bi bi-grip-vertical drag-handle"></i>
+          <button type="button" class="plain-file" ng-click="tool.select($index)" title="{{file.name}}"><i class="bi bi-file-earmark"></i> {{file.name}}</button>
+          <button type="button" class="icon-btn tiny" ng-if="tool.info.multiple" ng-disabled="$first" ng-click="tool.move(tool.files,$index,$index-1)" ng-attr-aria-label="{{t('Move up')}}"><i class="bi bi-chevron-up"></i></button>
+          <button type="button" class="icon-btn tiny" ng-if="tool.info.multiple" ng-disabled="$last" ng-click="tool.move(tool.files,$index,$index+1)" ng-attr-aria-label="{{t('Move down')}}"><i class="bi bi-chevron-down"></i></button>
+          <button type="button" class="icon-btn tiny" ng-click="tool.remove($index)" ng-attr-aria-label="{{t('Remove')}}"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <h2 class="settings-title">{{t('Settings')}}</h2>
+        <div ng-include="'/views/settings.html'"></div>
+      </fieldset>
+      <div class="progress mt-3" ng-if="tool.busy" role="progressbar" ng-attr-aria-valuenow="{{tool.progress}}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar progress-bar-striped progress-bar-animated" ng-style="{width:tool.progress+'%'}">{{t(tool.processing?'Processing…':'Uploading…')}}</div>
+      </div>
+      <p class="alert alert-danger mt-3 mb-0" role="alert" ng-if="tool.error">{{t(tool.error)}}</p>
+      <div class="workspace-actions">
+        <button class="btn btn-primary" ng-disabled="tool.busy || !tool.files.length || toolForm.$invalid"><i class="bi bi-play"></i> {{t('Run tool')}}</button>
+        <button class="btn btn-outline-secondary" type="button" ng-if="tool.busy" ng-click="tool.request.cancel()">{{t('Cancel')}}</button>
+        <button class="btn btn-success" type="button" ng-if="tool.result" ng-click="tool.save()"><i class="bi bi-download"></i> {{t('Download')}}</button>
+        <button class="btn btn-outline-primary" type="button" ng-if="tool.result" ng-click="tool.saveToFiles()"><i class="bi bi-folder-plus"></i> {{t('Save to My files')}}</button>
+        <div class="dropdown" ng-if="tool.result && tool.compatibleTools().length">
+          <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">{{t('Use in a tool')}}</button>
+          <ul class="dropdown-menu dropdown-scroll"><li ng-repeat="target in tool.compatibleTools() track by target.id"><button class="dropdown-item" type="button" ng-click="tool.openInTool(target)">{{toolName(target)}}</button></li></ul>
+        </div>
+      </div>
+    </form>
+    <section class="card workspace-card preview-card">
+      <div class="section-heading"><div><h2>{{t('Preview')}}</h2><p ng-if="tool.previewFile()">{{tool.showingResult() ? tool.result.name : tool.files[tool.selected].name}}</p></div><button class="btn btn-outline-secondary btn-sm" ng-if="tool.result" ng-click="tool.useResult()">{{t(tool.showingResult()?'Input':'Result')}}</button></div>
+      <div class="preview-body">
+        <div class="empty-state" ng-if="!tool.previewFile()"><i class="bi bi-file-earmark-text"></i><p>{{t('Start by adding a file.')}}</p></div>
+        <div class="preview-paper" ng-show="tool.previewType()==='pdf' && !tool.previewError">
+          <canvas pdf-preview selection-canvas aria-label="PDF preview"></canvas>
+          <div class="selection-box" selection-box ng-if="tool.hasBox() && !tool.showingResult() && tool.pageCount && (!tool.settings.page || tool.settings.page===tool.previewPage)" ng-style="{left:tool.settings.x+'%',top:tool.settings.y+'%',width:tool.settings.width+'%',height:tool.settings.height+'%'}">
+            <span class="selection-handle nw" data-handle="nw"></span>
+            <span class="selection-handle ne" data-handle="ne"></span>
+            <span class="selection-handle sw" data-handle="sw"></span>
+            <span class="selection-handle se" data-handle="se"></span>
+          </div>
+        </div>
+        <img image-preview class="preview-image" ng-show="['jpg','jpeg','png'].includes(tool.previewType())" alt="Image preview">
+        <div class="empty-state" ng-if="tool.previewError"><i class="bi bi-exclamation-circle"></i><p>{{tool.previewError}}</p></div>
+        <div class="empty-state" ng-if="tool.previewFile() && !['pdf','jpg','jpeg','png'].includes(tool.previewType())"><i class="bi bi-file-earmark"></i><p>{{t('No preview is available for this format.')}}</p></div>
+      </div>
+      <div class="page-controls" ng-if="tool.pageCount && !tool.previewError">
+        <button type="button" class="icon-btn" ng-click="tool.pageChange(-1)" ng-disabled="tool.previewPage===1" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
+        <span>{{t('Page')}} {{tool.previewPage}} / {{tool.pageCount}}</span>
+        <button type="button" class="icon-btn" ng-click="tool.pageChange(1)" ng-disabled="tool.previewPage>=tool.pageCount" aria-label="Next page"><i class="bi bi-chevron-right"></i></button>
+      </div>
+      <div class="result-info" ng-if="tool.result"><i class="bi bi-check-circle"></i> {{t('Ready to download')}} · {{bytes(tool.result.blob.size)}}
+        <div ng-if="tool.result.previous">{{bytes(tool.result.previous)}} → {{bytes(tool.result.current)}} · {{tool.result.savings}}% {{t('smaller')}}</div>
+      </div>
+    </section>
+  </div>
+</div>

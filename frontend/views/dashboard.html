@@ -1,0 +1,22 @@
+<div class="content-wrap inner-page">
+  <nav class="breadcrumb-line" aria-label="Breadcrumb"><a href="#!/"><i class="bi bi-house-door"></i> {{t('Overview')}}</a><i class="bi bi-chevron-right crumb-chevron"></i><strong>{{t(dashboard.history?'Download history':'My files')}}</strong></nav>
+  <div class="section-heading page-heading"><div><h1>{{t(dashboard.history?'Download history':'My files')}}</h1><p>{{t('Files in this workspace are saved in this browser.')}}</p></div><button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal"><i class="bi bi-cloud-arrow-up"></i> {{t('Upload files')}}</button></div>
+  <p class="alert alert-danger" ng-if="dashboard.error">{{dashboard.error}}</p>
+  <section class="card dashboard-list">
+    <div class="empty-state" ng-if="!dashboard.visible().length"><i class="bi" ng-class="dashboard.history?'bi-clock-history':'bi-folder2-open'"></i><h2>{{t(dashboard.history?'No downloads yet':'No files yet')}}</h2><a ng-if="dashboard.history" href="#!/tools/all">{{t('Browse all tools')}}</a><button ng-if="!dashboard.history" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">{{t('Browse files')}}</button></div>
+    <div class="document-row" ng-repeat="item in dashboard.visible() track by item.id">
+      <span class="tool-icon violet"><i class="bi bi-file-earmark-text"></i></span><div class="row-name"><strong title="{{item.name}}">{{item.name}}</strong><small>{{bytes(item.size)}} · {{item.date | date:'mediumDate'}} <span ng-if="item.tool">· {{t(item.tool)}}</span></small></div>
+      <div class="dropdown" ng-if="!dashboard.history">
+        <button class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">{{t('Use in a tool')}}</button>
+        <ul class="dropdown-menu dropdown-menu-end dropdown-scroll"><li ng-repeat="tool in dashboard.available(item)"><a class="dropdown-item" ng-href="#!/tool/{{tool.id}}?file={{item.id}}">{{toolName(tool)}}</a></li></ul>
+      </div>
+      <button class="icon-btn" ng-click="dashboard.get(item)" ng-attr-aria-label="{{t('Download')}}"><i class="bi bi-download"></i></button>
+      <button class="icon-btn" ng-click="dashboard.remove(item)" ng-attr-aria-label="{{t('Remove')}}"><i class="bi bi-trash"></i></button>
+    </div>
+  </section>
+  <section class="dashboard-section" ng-if="!dashboard.history">
+    <div class="section-heading"><div><h2>{{t('Recent activity')}}</h2></div><a href="#!/history">{{t('Download history')}}</a></div>
+    <div class="card activity"><p ng-if="!dashboard.items.length">{{t('No files yet')}}</p><div ng-repeat="item in dashboard.items | limitTo:5 track by item.id"><i class="bi" ng-class="item.type==='file'?'bi-cloud-arrow-up':'bi-download'"></i><strong>{{item.name}}</strong><span>{{item.date | date:'mediumDate'}}</span></div></div>
+  </section>
+  <section class="dashboard-section"><h2>{{t('Tool categories')}}</h2><div class="category-pills"><a class="pill" ng-repeat="category in dashboard.categories" ng-href="#!/tools/{{category.id}}"><i class="bi" ng-class="category.icon"></i>{{t(category.name)}}</a></div></section>
+</div>

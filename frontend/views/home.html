@@ -1,0 +1,49 @@
+<div class="content-wrap">
+  <nav class="breadcrumb-line" aria-label="Breadcrumb"><i class="bi bi-house-door"></i><span>{{t('Workspace')}}</span><i class="bi bi-chevron-right crumb-chevron"></i><strong>{{t('Overview')}}</strong></nav>
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-tag"><i class="bi bi-stars"></i>{{t('YOUR DOCUMENT WORKSPACE')}}</div>
+      <h1>{{t('All your PDF tools,')}}<br><em>{{t('one workspace.')}}</em></h1>
+      <p>{{t('Merge, compress, convert, and edit documents in seconds. Everything you need to get PDF work done.')}}</p>
+      <div class="hero-actions"><button class="btn hero-primary" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal"><i class="bi bi-cloud-arrow-up"></i>{{t('Upload files')}}</button><a class="btn hero-secondary" href="#!/tools/all">{{t('Browse all tools')}}</a></div>
+      <div class="hero-types"><i class="bi bi-check-circle"></i> {{t('PDF, Word, Excel, PowerPoint & images')}}</div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-grid"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="art-paper art-back"><span></span><span></span><span></span></div>
+      <div class="art-paper art-front"><div class="art-fold"></div><div class="art-file"><i class="bi bi-file-earmark-text-fill"></i></div><span></span><span></span><span></span><b>PDF</b></div>
+      <div class="art-app art-compress"><i class="bi bi-arrows-collapse"></i></div>
+      <div class="art-app art-check"><i class="bi bi-check-lg"></i></div>
+      <i class="bi bi-stars art-stars"></i><div class="art-spark"></div>
+    </div>
+  </section>
+  <section class="tools-section" aria-labelledby="popular-title">
+    <div class="section-heading"><div><h2 id="popular-title">{{t('Popular tools')}}</h2><p>{{t('Quick access to the tools you’ll use most.')}}</p></div><a class="section-link" href="#!/tools/all">{{t('View all tools')}} <i class="bi bi-chevron-right"></i></a></div>
+    <div class="category-pills" aria-label="Filter tools">
+      <button class="pill" ng-class="{active:home.category==='all'}" ng-click="home.category='all'"><i class="bi bi-grid"></i>{{t('All tools')}}</button>
+      <button class="pill" ng-repeat="category in shell.categories" ng-class="{active:home.category===category.id}" ng-click="home.category=category.id"><i class="bi" ng-class="category.icon"></i>{{t(category.name)}}</button>
+    </div>
+    <div class="tool-grid">
+      <a class="card tool-card" ng-repeat="tool in home.visible() track by tool.id" ng-href="#!/tool/{{tool.id}}">
+        <span class="tool-icon" ng-class="tool.tone"><i class="bi" ng-class="tool.icon"></i></span><i class="bi bi-chevron-right card-arrow"></i>
+        <h3>{{toolName(tool)}}</h3><p>{{toolDescription(tool)}}</p>
+      </a>
+    </div>
+  </section>
+  <section class="feature-row" aria-label="Features">
+    <div><span class="mini-icon"><i class="bi bi-shield-check"></i></span><div><h3>{{t('Temporary processing')}}</h3><p>{{t('Services discard uploads after each job.')}}</p></div></div>
+    <div><span class="mini-icon"><i class="bi bi-window-stack"></i></span><div><h3>{{t('Preview before downloading')}}</h3><p>{{t('Check your PDF pages and images in the workspace.')}}</p></div></div>
+    <div><span class="mini-icon"><i class="bi bi-laptop"></i></span><div><h3>{{t('Works on any screen')}}</h3><p>{{t('Use the same tools on desktop, tablet, or phone.')}}</p></div></div>
+  </section>
+  <section class="testimonial card">
+    <div class="section-heading"><div><h2>{{t('Example testimonials')}}</h2><p>{{t('Illustrative workflows')}}</p></div><i class="bi bi-chat-quote"></i></div>
+    <div id="testimonials" class="carousel slide">
+      <div class="carousel-inner">
+        <div class="carousel-item active"><blockquote>{{t('“I can group source documents into one PDF and check the order before sharing it.”')}}</blockquote><p>{{t('Example workflow · Project handoff')}}</p></div>
+        <div class="carousel-item"><blockquote>{{t('“I can turn photos of receipts into a single document for my records.”')}}</blockquote><p>{{t('Example workflow · Expense tracking')}}</p></div>
+      </div>
+      <div class="carousel-buttons"><button class="icon-btn" data-bs-target="#testimonials" data-bs-slide="prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button><button class="icon-btn" data-bs-target="#testimonials" data-bs-slide="next" aria-label="Next"><i class="bi bi-chevron-right"></i></button></div>
+    </div>
+  </section>
+  <footer class="footer"><span><strong>resizerr.</strong> {{t('Your document workspace')}}</span><a href="#!/help">{{t('Help & support')}}</a></footer>
+</div>

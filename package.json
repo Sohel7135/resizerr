@@ -1,0 +1,35 @@
+{
+  "name": "resizerr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "test": "node --test",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "@signpdf/placeholder-pdf-lib": "^3.2.4",
+    "@signpdf/signer-p12": "^3.2.4",
+    "@signpdf/signpdf": "^3.2.5",
+    "angular": "1.8.3",
+    "angular-route": "1.8.3",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "docx": "^9.5.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "jszip": "^3.10.1",
+    "multer": "^2.0.2",
+    "node-forge": "^1.3.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "^5.4.149",
+    "pptxgenjs": "^4.0.1",
+    "sanitize-html": "^2.17.0",
+    "sharp": "^0.34.3"
+  }
+}

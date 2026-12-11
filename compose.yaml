@@ -1,0 +1,73 @@
+x-processor: &processor
+  build:
+    context: .
+    dockerfile: infra/docker/Dockerfile
+    target: processors
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=768m,mode=1777
+  mem_limit: 1g
+  pids_limit: 128
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+    start_period: 5s
+  networks: [processor]
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+      target: gateway
+    command: ["node","backend/gateway/src/server.mjs"]
+    init: true
+    read_only: true
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      PORT: 3000
+      PDF_SERVICE: http://pdf:4101
+      CONVERSION_SERVICE: http://conversion:4102
+      SECURITY_SERVICE: http://security:4103
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      pdf:
+        condition: service_healthy
+      conversion:
+        condition: service_healthy
+      security:
+        condition: service_healthy
+    networks: [web, processor]
+  pdf:
+    <<: *processor
+    environment:
+      HOME: /tmp
+      XDG_CACHE_HOME: /tmp/.cache
+      PORT: 4101
+    command: ["node","backend/services/pdf/src/server.mjs"]
+  conversion:
+    <<: *processor
+    environment:
+      HOME: /tmp
+      XDG_CACHE_HOME: /tmp/.cache
+      PORT: 4102
+    command: ["node","backend/services/conversion/src/server.mjs"]
+  security:
+    <<: *processor
+    environment:
+      HOME: /tmp
+      XDG_CACHE_HOME: /tmp/.cache
+      PORT: 4103
+    command: ["node","backend/services/security/src/server.mjs"]
+networks:
+  web: {}
+  processor:
+    internal: true
